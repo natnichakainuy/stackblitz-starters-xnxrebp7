@@ -3,1399 +3,2088 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Make or Buy Analysis | บัญชีบริหาร</title>
+    <title>Make or Buy Analysis — บัญชีบริหาร</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <style>
+      :root {
+        --primary: #1a237e;
+        --secondary: #283593;
+        --accent: #3949ab;
+        --light: #e8eaf6;
+        --success: #1b5e20;
+        --success-light: #e8f5e9;
+        --danger: #b71c1c;
+        --danger-light: #ffebee;
+        --warning: #f57f17;
+        --warning-light: #fff8e1;
+        --neutral: #37474f;
+        --bg: #f0f2f5;
+        --card: #ffffff;
+        --border: #c5cae9;
+        --text: #212121;
+        --text-muted: #546e7a;
+        --shadow: 0 2px 12px rgba(26, 35, 126, 0.1);
+        --radius: 14px;
+      }
       * {
+        box-sizing: border-box;
         margin: 0;
         padding: 0;
-        box-sizing: border-box;
       }
-
       body {
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+        font-family: 'Segoe UI', 'Sarabun', sans-serif;
+        background: var(--bg);
+        color: var(--text);
         min-height: 100vh;
-        color: #e0e0e0;
-        padding: 20px;
       }
 
-      .container {
-        max-width: 1100px;
-        margin: 0 auto;
+      /* Header */
+      .header {
+        background: linear-gradient(
+          135deg,
+          #1a237e 0%,
+          #3949ab 60%,
+          #5c6bc0 100%
+        );
+        color: #fff;
+        padding: 28px 40px 22px;
+        box-shadow: 0 4px 20px rgba(26, 35, 126, 0.25);
       }
-
-      header {
-        text-align: center;
-        padding: 30px 0 20px;
+      .header h1 {
+        font-size: 1.7rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
       }
-
-      header h1 {
-        font-size: 2rem;
-        color: #00d4ff;
-        letter-spacing: 2px;
-        text-shadow: 0 0 20px rgba(0, 212, 255, 0.4);
-      }
-
-      header p {
-        color: #8ab4c4;
-        margin-top: 6px;
+      .header p {
+        opacity: 0.85;
         font-size: 0.95rem;
+        margin-top: 4px;
       }
-
-      .badge {
+      .header-badge {
         display: inline-block;
-        background: rgba(0, 212, 255, 0.15);
-        border: 1px solid rgba(0, 212, 255, 0.3);
-        color: #00d4ff;
-        padding: 3px 12px;
+        background: rgba(255, 255, 255, 0.18);
         border-radius: 20px;
+        padding: 3px 14px;
         font-size: 0.78rem;
         margin-top: 8px;
       }
 
+      /* Layout */
+      .container {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 28px 24px;
+      }
       .grid-2 {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 20px;
-        margin-top: 24px;
+        gap: 22px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 22px;
+      }
+      .full {
+        grid-column: 1 / -1;
       }
 
+      /* Card */
       .card {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 16px;
-        padding: 24px;
-        backdrop-filter: blur(8px);
+        background: var(--card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
       }
-
-      .card-title {
-        font-size: 1rem;
+      .card-header {
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        color: #fff;
+        padding: 14px 22px;
         font-weight: 600;
-        margin-bottom: 18px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 1rem;
         display: flex;
         align-items: center;
         gap: 8px;
       }
-
-      .card-title .icon {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.9rem;
+      .card-header .icon {
+        font-size: 1.2rem;
+      }
+      .card-body {
+        padding: 22px;
       }
 
-      .make-icon {
-        background: rgba(0, 212, 255, 0.2);
-        color: #00d4ff;
+      /* Form */
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 14px;
       }
-      .buy-icon {
-        background: rgba(255, 165, 0, 0.2);
-        color: #ffa500;
-      }
-      .info-icon {
-        background: rgba(138, 43, 226, 0.2);
-        color: #bf7fff;
-      }
-
       .form-group {
-        margin-bottom: 14px;
-      }
-
-      .form-group label {
-        display: block;
-        font-size: 0.82rem;
-        color: #8ab4c4;
-        margin-bottom: 5px;
-      }
-
-      .form-group input {
-        width: 100%;
-        padding: 9px 14px;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 8px;
-        color: #e0e0e0;
-        font-size: 0.9rem;
-        transition: border-color 0.2s, box-shadow 0.2s;
-        outline: none;
-      }
-
-      .form-group input:focus {
-        border-color: #00d4ff;
-        box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.15);
-      }
-
-      .form-group input::placeholder {
-        color: #4a6a7a;
-      }
-
-      .unit {
-        font-size: 0.75rem;
-        color: #4a6a7a;
-        margin-top: 3px;
-      }
-
-      .info-row {
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 8px 0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        font-size: 0.88rem;
+        flex-direction: column;
+        gap: 5px;
       }
-      .info-row:last-child {
-        border-bottom: none;
-      }
-      .info-row .label {
-        color: #8ab4c4;
-      }
-      .info-row .value {
-        color: #e0e0e0;
-        font-weight: 500;
-      }
-
-      .btn-calculate {
-        width: 100%;
-        padding: 14px;
-        background: linear-gradient(135deg, #00b4d8, #0077b6);
-        color: white;
-        border: none;
-        border-radius: 12px;
-        font-size: 1rem;
-        font-weight: 600;
-        cursor: pointer;
-        margin-top: 20px;
-        letter-spacing: 1px;
-        transition: transform 0.15s, box-shadow 0.15s;
-        box-shadow: 0 4px 20px rgba(0, 180, 216, 0.3);
-      }
-
-      .btn-calculate:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 28px rgba(0, 180, 216, 0.45);
-      }
-
-      .btn-calculate:active {
-        transform: translateY(0);
-      }
-
-      .btn-reset {
-        width: 100%;
-        padding: 10px;
-        background: transparent;
-        color: #8ab4c4;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 10px;
-        font-size: 0.88rem;
-        cursor: pointer;
-        margin-top: 10px;
-        transition: background 0.2s;
-      }
-      .btn-reset:hover {
-        background: rgba(255, 255, 255, 0.05);
-      }
-
-      /* Results Section */
-      #results {
-        margin-top: 24px;
-        display: none;
-      }
-
-      .result-hero {
-        border-radius: 16px;
-        padding: 28px;
-        text-align: center;
-        margin-bottom: 20px;
-        position: relative;
-        overflow: hidden;
-      }
-
-      .result-hero::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        opacity: 0.07;
-        background: repeating-linear-gradient(
-          45deg,
-          transparent,
-          transparent 10px,
-          rgba(255, 255, 255, 0.5) 10px,
-          rgba(255, 255, 255, 0.5) 11px
-        );
-      }
-
-      .result-hero.make-win {
-        background: linear-gradient(
-          135deg,
-          rgba(0, 212, 255, 0.15),
-          rgba(0, 119, 182, 0.2)
-        );
-        border: 2px solid rgba(0, 212, 255, 0.4);
-      }
-
-      .result-hero.buy-win {
-        background: linear-gradient(
-          135deg,
-          rgba(255, 165, 0, 0.15),
-          rgba(200, 100, 0, 0.2)
-        );
-        border: 2px solid rgba(255, 165, 0, 0.4);
-      }
-
-      .result-hero .verdict-label {
+      label {
         font-size: 0.85rem;
-        text-transform: uppercase;
-        letter-spacing: 3px;
-        opacity: 0.7;
-        margin-bottom: 8px;
-      }
-
-      .result-hero .verdict-main {
-        font-size: 2.2rem;
-        font-weight: 800;
-        letter-spacing: 3px;
-      }
-
-      .result-hero.make-win .verdict-main {
-        color: #00d4ff;
-      }
-      .result-hero.buy-win .verdict-main {
-        color: #ffa500;
-      }
-
-      .result-hero .verdict-saving {
-        margin-top: 8px;
-        font-size: 0.95rem;
-        opacity: 0.8;
-      }
-
-      .result-hero .verdict-saving span {
-        font-weight: 700;
-        font-size: 1.1rem;
-      }
-
-      .result-hero.make-win .verdict-saving span {
-        color: #00d4ff;
-      }
-      .result-hero.buy-win .verdict-saving span {
-        color: #ffa500;
-      }
-
-      .comparison-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.88rem;
-      }
-
-      .comparison-table th {
-        padding: 10px 14px;
-        text-align: left;
-        background: rgba(255, 255, 255, 0.05);
-        color: #8ab4c4;
         font-weight: 600;
-        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+      input[type='number'],
+      input[type='text'],
+      select {
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        padding: 9px 13px;
+        font-size: 0.95rem;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        background: #fafbff;
+      }
+      input[type='number']:focus,
+      input[type='text']:focus,
+      select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(57, 73, 171, 0.12);
+      }
+      .section-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--accent);
         text-transform: uppercase;
         letter-spacing: 1px;
+        margin: 18px 0 10px;
+        border-left: 3px solid var(--accent);
+        padding-left: 8px;
       }
 
-      .comparison-table th:not(:first-child) {
-        text-align: right;
+      /* Buttons */
+      .btn-row {
+        display: flex;
+        gap: 12px;
+        margin-top: 18px;
+        flex-wrap: wrap;
       }
-
-      .comparison-table td {
-        padding: 10px 14px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-        color: #ccc;
-      }
-
-      .comparison-table td:not(:first-child) {
-        text-align: right;
-      }
-
-      .comparison-table tr:last-child td {
-        border-bottom: none;
-        font-weight: 700;
+      .btn {
+        padding: 11px 26px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
         font-size: 0.95rem;
-        color: #e0e0e0;
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
-        padding-top: 14px;
-      }
-
-      .make-val {
-        color: #00d4ff !important;
-      }
-      .buy-val {
-        color: #ffa500 !important;
-      }
-
-      .diff-positive {
-        color: #4caf50 !important;
-      }
-      .diff-negative {
-        color: #f44336 !important;
-      }
-
-      /* Break-even */
-      .breakeven-card {
-        background: rgba(138, 43, 226, 0.1);
-        border: 1px solid rgba(138, 43, 226, 0.25);
-        border-radius: 12px;
-        padding: 18px 22px;
-        margin-top: 16px;
-      }
-
-      .breakeven-card h3 {
-        color: #bf7fff;
-        font-size: 0.9rem;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        margin-bottom: 14px;
+        font-weight: 600;
+        transition: all 0.2s;
         display: flex;
         align-items: center;
         gap: 6px;
       }
-
-      .be-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
+      .btn-primary {
+        background: linear-gradient(135deg, #1a237e, #3949ab);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(57, 73, 171, 0.35);
+      }
+      .btn-secondary {
+        background: #fff;
+        color: var(--accent);
+        border: 2px solid var(--accent);
+      }
+      .btn-secondary:hover {
+        background: var(--light);
+      }
+      .btn-success {
+        background: linear-gradient(135deg, #2e7d32, #43a047);
+        color: #fff;
       }
 
-      .be-item {
-        background: rgba(255, 255, 255, 0.04);
-        border-radius: 10px;
-        padding: 12px 16px;
+      /* Result Banner */
+      .result-banner {
+        border-radius: 12px;
+        padding: 20px 24px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .result-banner.make {
+        background: var(--success-light);
+        border: 2px solid #a5d6a7;
+      }
+      .result-banner.buy {
+        background: var(--danger-light);
+        border: 2px solid #ef9a9a;
+      }
+      .result-banner.neutral {
+        background: var(--warning-light);
+        border: 2px solid #ffe082;
+      }
+      .result-banner .banner-icon {
+        font-size: 2.4rem;
+      }
+      .result-banner .banner-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+      }
+      .result-banner .banner-sub {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      /* KPI Cards */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 22px;
+      }
+      .kpi-card {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 16px 18px;
+        box-shadow: var(--shadow);
+        border-top: 4px solid var(--accent);
         text-align: center;
       }
-
-      .be-item .be-label {
-        font-size: 0.75rem;
-        color: #8ab4c4;
-        margin-bottom: 4px;
+      .kpi-card.green {
+        border-color: #43a047;
       }
-
-      .be-item .be-val {
-        font-size: 1.3rem;
+      .kpi-card.red {
+        border-color: #e53935;
+      }
+      .kpi-card.orange {
+        border-color: #fb8c00;
+      }
+      .kpi-card.blue {
+        border-color: #1e88e5;
+      }
+      .kpi-label {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        font-weight: 600;
+      }
+      .kpi-value {
+        font-size: 1.5rem;
         font-weight: 700;
-        color: #bf7fff;
+        margin-top: 4px;
+      }
+      .kpi-unit {
+        font-size: 0.8rem;
+        color: var(--text-muted);
       }
 
-      .be-item .be-unit {
-        font-size: 0.72rem;
-        color: #4a6a7a;
-        margin-top: 2px;
+      /* Table */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+      th {
+        background: var(--light);
+        color: var(--primary);
+        padding: 11px 14px;
+        text-align: left;
+        font-weight: 700;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      td {
+        padding: 10px 14px;
+        border-bottom: 1px solid #eee;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr:hover td {
+        background: #f5f6ff;
+      }
+      .td-right {
+        text-align: right;
+        font-family: monospace;
+      }
+      .td-center {
+        text-align: center;
+      }
+      .badge {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 2px 12px;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+      .badge-make {
+        background: #e8f5e9;
+        color: #2e7d32;
+      }
+      .badge-buy {
+        background: #ffebee;
+        color: #c62828;
+      }
+      .badge-neutral {
+        background: #fff8e1;
+        color: #e65100;
+      }
+
+      /* Weighted Score Table */
+      .ws-row {
+        display: grid;
+        grid-template-columns: 2.5fr 1fr 1fr 1fr 1fr;
+        gap: 8px;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+      }
+      .ws-header {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+      }
+      .ws-input {
+        border: 1.5px solid var(--border);
+        border-radius: 6px;
+        padding: 6px 8px;
+        width: 100%;
+        font-size: 0.9rem;
+        background: #fafbff;
+      }
+      .ws-score-make {
+        color: #2e7d32;
+        font-weight: 700;
+        text-align: center;
+      }
+      .ws-score-buy {
+        color: #c62828;
+        font-weight: 700;
+        text-align: center;
+      }
+      .ws-total {
+        font-weight: 800;
+        font-size: 1rem;
+        color: var(--primary);
       }
 
       /* Analysis */
-      .analysis-section {
-        margin-top: 16px;
-      }
-
-      .analysis-section h3 {
-        font-size: 0.88rem;
-        color: #8ab4c4;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        margin-bottom: 12px;
-      }
-
-      .factor-list {
-        list-style: none;
+      .analysis-item {
         display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .factor-list li {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        font-size: 0.86rem;
-        color: #aaa;
-        line-height: 1.5;
-      }
-
-      .factor-list li .dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        margin-top: 5px;
-        flex-shrink: 0;
-      }
-
-      .dot-green {
-        background: #4caf50;
-      }
-      .dot-orange {
-        background: #ffa500;
-      }
-      .dot-blue {
-        background: #00d4ff;
-      }
-      .dot-purple {
-        background: #bf7fff;
-      }
-      .dot-red {
-        background: #f44336;
-      }
-
-      .qual-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-        margin-top: 10px;
-      }
-
-      .qual-item {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.07);
-        border-radius: 10px;
-        padding: 12px 14px;
-      }
-
-      .qual-item .q-title {
-        font-size: 0.78rem;
-        color: #8ab4c4;
-        margin-bottom: 6px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-      }
-
-      .qual-item .q-text {
-        font-size: 0.83rem;
-        color: #aaa;
-        line-height: 1.5;
-      }
-
-      .chart-bar-container {
-        margin-top: 16px;
-      }
-
-      .bar-row {
-        display: flex;
-        align-items: center;
         gap: 12px;
-        margin-bottom: 12px;
+        align-items: flex-start;
+        margin-bottom: 14px;
+        padding: 14px;
+        border-radius: 10px;
+        background: #f8f9ff;
+        border-left: 4px solid var(--accent);
       }
-
-      .bar-label {
-        width: 80px;
-        font-size: 0.82rem;
-        color: #8ab4c4;
-        text-align: right;
+      .analysis-icon {
+        font-size: 1.4rem;
         flex-shrink: 0;
       }
-
-      .bar-track {
-        flex: 1;
-        background: rgba(255, 255, 255, 0.06);
-        border-radius: 6px;
-        height: 28px;
-        position: relative;
-        overflow: hidden;
+      .analysis-title {
+        font-weight: 700;
+        font-size: 0.95rem;
+        margin-bottom: 3px;
+      }
+      .analysis-text {
+        font-size: 0.88rem;
+        color: var(--text-muted);
+        line-height: 1.6;
       }
 
-      .bar-fill {
-        height: 100%;
-        border-radius: 6px;
-        transition: width 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+      /* Chart Container */
+      .chart-wrap {
+        position: relative;
+        height: 320px;
+      }
+      .chart-wrap-sm {
+        position: relative;
+        height: 260px;
+      }
+
+      /* Tab */
+      .tabs {
         display: flex;
-        align-items: center;
-        padding-left: 10px;
-        font-size: 0.78rem;
+        gap: 0;
+        border-bottom: 2px solid var(--border);
+        margin-bottom: 18px;
+      }
+      .tab-btn {
+        padding: 10px 22px;
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-size: 0.9rem;
         font-weight: 600;
-        white-space: nowrap;
+        color: var(--text-muted);
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        transition: all 0.2s;
+      }
+      .tab-btn.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
       }
 
-      .bar-fill.make {
-        background: linear-gradient(90deg, #0077b6, #00d4ff);
-        color: #fff;
-      }
-      .bar-fill.buy {
-        background: linear-gradient(90deg, #c87000, #ffa500);
-        color: #fff;
+      /* Range slider */
+      input[type='range'] {
+        width: 100%;
+        accent-color: var(--accent);
       }
 
-      .bar-amount {
-        width: 130px;
-        font-size: 0.82rem;
-        color: #ccc;
-        flex-shrink: 0;
-      }
-
-      @media (max-width: 768px) {
-        .grid-2 {
-          grid-template-columns: 1fr;
-        }
-        .be-grid {
-          grid-template-columns: 1fr 1fr;
-        }
-        .qual-grid {
-          grid-template-columns: 1fr;
-        }
-        .result-hero .verdict-main {
-          font-size: 1.6rem;
-        }
-      }
-
-      .tooltip-wrap {
-        position: relative;
-        display: inline-block;
-      }
-      .tooltip-wrap .tt {
-        visibility: hidden;
-        background: rgba(0, 0, 0, 0.85);
-        color: #ccc;
-        font-size: 0.75rem;
-        padding: 6px 10px;
-        border-radius: 6px;
-        position: absolute;
-        bottom: 125%;
-        left: 50%;
-        transform: translateX(-50%);
-        white-space: nowrap;
-        pointer-events: none;
-        z-index: 10;
-      }
-      .tooltip-wrap:hover .tt {
-        visibility: visible;
-      }
-
-      .help-icon {
-        display: inline-flex;
-        width: 15px;
-        height: 15px;
-        background: rgba(0, 212, 255, 0.2);
-        color: #00d4ff;
-        border-radius: 50%;
-        font-size: 0.65rem;
+      /* Sensitivity */
+      .sens-row {
+        display: grid;
+        grid-template-columns: 180px 1fr 100px;
+        gap: 10px;
         align-items: center;
-        justify-content: center;
-        cursor: default;
-        vertical-align: middle;
-        margin-left: 4px;
+        margin-bottom: 10px;
+      }
+
+      /* Profit highlight */
+      .highlight-make {
+        color: #2e7d32;
+        font-weight: 700;
+      }
+      .highlight-buy {
+        color: #c62828;
+        font-weight: 700;
+      }
+      .highlight-neutral {
+        color: #e65100;
+        font-weight: 700;
+      }
+
+      /* Responsive */
+      @media (max-width: 900px) {
+        .grid-2,
+        .grid-3,
+        .kpi-grid {
+          grid-template-columns: 1fr;
+        }
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+        .full {
+          grid-column: 1;
+        }
+      }
+
+      /* Print */
+      @media print {
+        .btn-row,
+        .tabs {
+          display: none;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="container">
-      <header>
-        <h1>⚙ Make or Buy Analysis</h1>
-        <p>การวิเคราะห์ตัดสินใจ: ผลิตเอง หรือ ซื้อจากภายนอก</p>
-        <span class="badge"
-          >Managerial Accounting • Differential Cost Analysis</span
-        >
-      </header>
-
-      <!-- Input Section -->
-      <div class="grid-2">
-        <!-- General Info -->
-        <div class="card">
-          <div class="card-title">
-            <div class="icon info-icon">📋</div>
-            ข้อมูลทั่วไป
-          </div>
-
-          <div class="form-group">
-            <label>ชื่อสินค้า / ชิ้นส่วน</label>
-            <input
-              type="text"
-              id="productName"
-              placeholder="เช่น ชิ้นส่วน A-100"
-            />
-          </div>
-
-          <div class="form-group">
-            <label
-              >ปริมาณที่ต้องการ (หน่วย/ปี)
-              <span class="tooltip-wrap"
-                ><span class="help-icon">?</span
-                ><span class="tt">จำนวนหน่วยที่ต้องใช้ต่อปี</span></span
-              >
-            </label>
-            <input type="number" id="units" placeholder="10,000" min="1" />
-            <div class="unit">หน่วย / ปี</div>
-          </div>
-
-          <div class="card-title" style="margin-top: 18px">
-            <div class="icon buy-icon">🛒</div>
-            ต้นทุนการ "ซื้อ" (Buy)
-          </div>
-
-          <div class="form-group">
-            <label>ราคาซื้อต่อหน่วย</label>
-            <input
-              type="number"
-              id="buyPrice"
-              placeholder="500"
-              min="0"
-              step="0.01"
-            />
-            <div class="unit">บาท / หน่วย</div>
-          </div>
-
-          <div class="form-group">
-            <label
-              >ต้นทุนการสั่งซื้อ / ขนส่ง (รวมปี)
-              <span class="tooltip-wrap"
-                ><span class="help-icon">?</span
-                ><span class="tt"
-                  >ค่าดำเนินการสั่งซื้อ ขนส่ง และตรวจรับต่อปี</span
-                ></span
-              >
-            </label>
-            <input
-              type="number"
-              id="buyOrdering"
-              placeholder="20000"
-              min="0"
-              step="0.01"
-            />
-            <div class="unit">บาท / ปี</div>
-          </div>
-
-          <div class="form-group">
-            <label
-              >ต้นทุนคงที่ที่หลีกเลี่ยงได้เมื่อซื้อ (ถ้ามี)
-              <span class="tooltip-wrap"
-                ><span class="help-icon">?</span
-                ><span class="tt"
-                  >Fixed cost ที่จะประหยัดได้หากหยุดผลิต เช่น
-                  ค่าเสื่อมเครื่องจักรพิเศษ</span
-                ></span
-              >
-            </label>
-            <input
-              type="number"
-              id="buyAvoidFixed"
-              placeholder="0"
-              min="0"
-              step="0.01"
-            />
-            <div class="unit">บาท / ปี</div>
-          </div>
-        </div>
-
-        <!-- Make Costs -->
-        <div class="card">
-          <div class="card-title">
-            <div class="icon make-icon">🏭</div>
-            ต้นทุนการ "ผลิตเอง" (Make)
-          </div>
-
-          <div class="form-group">
-            <label
-              >วัตถุดิบทางตรงต่อหน่วย (DM)
-              <span class="tooltip-wrap"
-                ><span class="help-icon">?</span
-                ><span class="tt"
-                  >Direct Materials: ต้นทุนวัตถุดิบที่ใช้ผลิตโดยตรง</span
-                ></span
-              >
-            </label>
-            <input
-              type="number"
-              id="makeDM"
-              placeholder="150"
-              min="0"
-              step="0.01"
-            />
-            <div class="unit">บาท / หน่วย</div>
-          </div>
-
-          <div class="form-group">
-            <label
-              >แรงงานทางตรงต่อหน่วย (DL)
-              <span class="tooltip-wrap"
-                ><span class="help-icon">?</span
-                ><span class="tt"
-                  >Direct Labor: ค่าแรงงานที่ใช้ผลิตโดยตรง</span
-                ></span
-              >
-            </label>
-            <input
-              type="number"
-              id="makeDL"
-              placeholder="100"
-              min="0"
-              step="0.01"
-            />
-            <div class="unit">บาท / หน่วย</div>
-          </div>
-
-          <div class="form-group">
-            <label
-              >โสหุ้ยการผลิตผันแปรต่อหน่วย (VOH)
-              <span class="tooltip-wrap"
-                ><span class="help-icon">?</span
-                ><span class="tt"
-                  >Variable Overhead: โสหุ้ยที่แปรผันตามหน่วยผลิต</span
-                ></span
-              >
-            </label>
-            <input
-              type="number"
-              id="makeVOH"
-              placeholder="80"
-              min="0"
-              step="0.01"
-            />
-            <div class="unit">บาท / หน่วย</div>
-          </div>
-
-          <div class="form-group">
-            <label
-              >โสหุ้ยคงที่ที่เกิดขึ้นเฉพาะ (Avoidable Fixed OH)
-              <span class="tooltip-wrap"
-                ><span class="help-icon">?</span
-                ><span class="tt"
-                  >Fixed Overhead ที่เกิดขึ้นเฉพาะงานนี้
-                  และสามารถหลีกเลี่ยงได้ถ้าซื้อแทน</span
-                ></span
-              >
-            </label>
-            <input
-              type="number"
-              id="makeAvoidFixed"
-              placeholder="50000"
-              min="0"
-              step="0.01"
-            />
-            <div class="unit">บาท / ปี</div>
-          </div>
-
-          <div class="form-group">
-            <label
-              >ต้นทุนโอกาสจากทรัพยากร (Opportunity Cost)
-              <span class="tooltip-wrap"
-                ><span class="help-icon">?</span
-                ><span class="tt"
-                  >กำไรที่สูญเสียไปจากการใช้พื้นที่/เครื่องจักรในทางอื่น</span
-                ></span
-              >
-            </label>
-            <input
-              type="number"
-              id="makeOpportunity"
-              placeholder="0"
-              min="0"
-              step="0.01"
-            />
-            <div class="unit">บาท / ปี</div>
-          </div>
-
-          <div class="form-group">
-            <label
-              >โสหุ้ยคงที่ที่ไม่สามารถหลีกเลี่ยง (Unavoidable Fixed OH)
-              <span class="tooltip-wrap"
-                ><span class="help-icon">?</span
-                ><span class="tt"
-                  >Fixed cost ที่เกิดขึ้นไม่ว่าจะผลิตหรือซื้อ
-                  (ไม่ส่งผลต่อการตัดสินใจ)</span
-                ></span
-              >
-            </label>
-            <input
-              type="number"
-              id="makeUnavoidFixed"
-              placeholder="30000"
-              min="0"
-              step="0.01"
-            />
-            <div class="unit">บาท / ปี</div>
-          </div>
-        </div>
-      </div>
-
-      <button class="btn-calculate" onclick="runAnalysis()">
-        🔍 วิเคราะห์และคำนวณผล
-      </button>
-      <button class="btn-reset" onclick="resetForm()">↺ เริ่มต้นใหม่</button>
-
-      <!-- Results -->
-      <div id="results">
-        <!-- Verdict -->
-        <div id="verdictCard" class="result-hero"></div>
-
-        <div class="grid-2">
-          <!-- Comparison Table -->
-          <div class="card">
-            <div class="card-title">
-              <div class="icon info-icon">📊</div>
-              ตารางเปรียบเทียบต้นทุนส่วนต่าง (Differential Cost)
-            </div>
-            <table class="comparison-table" id="compTable"></table>
-
-            <!-- Bar Chart -->
-            <div class="chart-bar-container" id="barChart"></div>
-          </div>
-
-          <!-- Right Panel -->
-          <div>
-            <!-- Breakeven -->
-            <div class="breakeven-card">
-              <h3>⚡ จุดคุ้มทุน (Break-even Point)</h3>
-              <div class="be-grid" id="beGrid"></div>
-            </div>
-
-            <!-- Qualitative Factors -->
-            <div class="card" style="margin-top: 16px">
-              <div class="card-title">
-                <div class="icon info-icon">🔎</div>
-                ปัจจัยเชิงคุณภาพที่ควรพิจารณา
-              </div>
-              <div class="qual-grid" id="qualGrid"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Key Insights -->
-        <div class="card" style="margin-top: 20px">
-          <div class="card-title">
-            <div class="icon info-icon">💡</div>
-            การวิเคราะห์และข้อสรุป
-          </div>
-          <div class="analysis-section">
-            <h3>ผลการวิเคราะห์ทางการเงิน</h3>
-            <ul class="factor-list" id="insightList"></ul>
-          </div>
-        </div>
-      </div>
-      <!-- /#results -->
+    <div class="header">
+      <h1>📊 Make or Buy Decision Analysis</h1>
+      <p>ระบบวิเคราะห์การตัดสินใจ ผลิตเอง (Make) หรือ ซื้อจากภายนอก (Buy)</p>
+      <span class="header-badge"
+        >🎓 Managerial Accounting | ต้นทุนที่เกี่ยวข้อง | Weighted Score |
+        Strategic Analysis</span
+      >
     </div>
-    <!-- /.container -->
+
+    <div class="container">
+      <!-- INPUT SECTION -->
+      <div class="grid-2" style="margin-bottom: 22px">
+        <!-- Make Cost Inputs -->
+        <div class="card">
+          <div class="card-header">
+            <span class="icon">🏭</span> ต้นทุนการผลิตเอง (Make)
+          </div>
+          <div class="card-body">
+            <div class="section-title">ต้นทุนผันแปร (Variable Costs)</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>วัตถุดิบทางตรง (บาท/หน่วย)</label>
+                <input
+                  type="number"
+                  id="m_dm"
+                  value="45"
+                  min="0"
+                  step="0.01"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="form-group">
+                <label>แรงงานทางตรง (บาท/หน่วย)</label>
+                <input
+                  type="number"
+                  id="m_dl"
+                  value="30"
+                  min="0"
+                  step="0.01"
+                  onchange="calculate()"
+                />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>โสหุ้ยการผลิตผันแปร (บาท/หน่วย)</label>
+                <input
+                  type="number"
+                  id="m_voh"
+                  value="15"
+                  min="0"
+                  step="0.01"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="form-group">
+                <label>ต้นทุนผันแปรอื่น (บาท/หน่วย)</label>
+                <input
+                  type="number"
+                  id="m_vother"
+                  value="5"
+                  min="0"
+                  step="0.01"
+                  onchange="calculate()"
+                />
+              </div>
+            </div>
+
+            <div class="section-title">
+              ต้นทุนคงที่เพิ่มเติม (Incremental Fixed Costs)
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>ค่าเสื่อมราคาเครื่องจักร (บาท/ปี)</label>
+                <input
+                  type="number"
+                  id="m_dep"
+                  value="200000"
+                  min="0"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="form-group">
+                <label>ค่าบำรุงรักษา (บาท/ปี)</label>
+                <input
+                  type="number"
+                  id="m_maint"
+                  value="50000"
+                  min="0"
+                  onchange="calculate()"
+                />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>ค่าแรงควบคุม/ดูแล (บาท/ปี)</label>
+                <input
+                  type="number"
+                  id="m_super"
+                  value="120000"
+                  min="0"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="form-group">
+                <label>ต้นทุนคงที่อื่น (บาท/ปี)</label>
+                <input
+                  type="number"
+                  id="m_fother"
+                  value="30000"
+                  min="0"
+                  onchange="calculate()"
+                />
+              </div>
+            </div>
+
+            <div class="section-title">ค่าเสียโอกาส / ทรัพยากรที่ปลดปล่อย</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>ค่าเสียโอกาส (Opportunity Cost) บาท/ปี</label>
+                <input
+                  type="number"
+                  id="m_opp"
+                  value="0"
+                  min="0"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="form-group">
+                <label>มูลค่าพื้นที่ที่ปลดปล่อยได้ (บาท/ปี)</label>
+                <input
+                  type="number"
+                  id="m_space"
+                  value="0"
+                  min="0"
+                  onchange="calculate()"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Buy Cost Inputs -->
+        <div class="card">
+          <div class="card-header">
+            <span class="icon">🛒</span> ต้นทุนการซื้อจากภายนอก (Buy)
+          </div>
+          <div class="card-body">
+            <div class="section-title">ต้นทุนซื้อโดยตรง</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>ราคาซื้อจากซัพพลายเออร์ (บาท/หน่วย)</label>
+                <input
+                  type="number"
+                  id="b_price"
+                  value="110"
+                  min="0"
+                  step="0.01"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="form-group">
+                <label>ค่าขนส่งและนำเข้า (บาท/หน่วย)</label>
+                <input
+                  type="number"
+                  id="b_ship"
+                  value="8"
+                  min="0"
+                  step="0.01"
+                  onchange="calculate()"
+                />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>ค่าตรวจสอบคุณภาพ (บาท/หน่วย)</label>
+                <input
+                  type="number"
+                  id="b_qc"
+                  value="3"
+                  min="0"
+                  step="0.01"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="form-group">
+                <label>ต้นทุนผันแปรอื่น (บาท/หน่วย)</label>
+                <input
+                  type="number"
+                  id="b_vother"
+                  value="2"
+                  min="0"
+                  step="0.01"
+                  onchange="calculate()"
+                />
+              </div>
+            </div>
+
+            <div class="section-title">ต้นทุนคงที่ที่เพิ่มขึ้น</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>ค่าจัดการสัญญา (บาท/ปี)</label>
+                <input
+                  type="number"
+                  id="b_contract"
+                  value="40000"
+                  min="0"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="form-group">
+                <label>ค่า Safety Stock/คลังสินค้า (บาท/ปี)</label>
+                <input
+                  type="number"
+                  id="b_inv"
+                  value="60000"
+                  min="0"
+                  onchange="calculate()"
+                />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>ค่าบริหารซัพพลายเออร์ (บาท/ปี)</label>
+                <input
+                  type="number"
+                  id="b_mgmt"
+                  value="30000"
+                  min="0"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="form-group">
+                <label>ต้นทุนคงที่อื่น (บาท/ปี)</label>
+                <input
+                  type="number"
+                  id="b_fother"
+                  value="10000"
+                  min="0"
+                  onchange="calculate()"
+                />
+              </div>
+            </div>
+
+            <div class="section-title">ปริมาณและพารามิเตอร์</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>ปริมาณการผลิต/ซื้อ (หน่วย/ปี)</label>
+                <input
+                  type="number"
+                  id="qty"
+                  value="10000"
+                  min="1"
+                  onchange="calculate()"
+                />
+              </div>
+              <div class="form-group">
+                <label>ต้นทุนคงที่เดิม (Sunk/Unavoidable) บาท/ปี</label>
+                <input
+                  type="number"
+                  id="b_sunk"
+                  value="80000"
+                  min="0"
+                  onchange="calculate()"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-bottom: 22px">
+        <button class="btn btn-primary" onclick="calculate()">
+          ⚡ คำนวณและวิเคราะห์
+        </button>
+        <button class="btn btn-secondary" onclick="resetInputs()">
+          🔄 รีเซ็ตค่า
+        </button>
+        <button class="btn btn-success" onclick="window.print()">
+          🖨️ พิมพ์รายงาน
+        </button>
+      </div>
+
+      <!-- RESULTS -->
+      <div id="results" style="display: none">
+        <!-- Banner -->
+        <div
+          id="decision-banner"
+          class="result-banner"
+          style="margin-bottom: 22px"
+        ></div>
+
+        <!-- KPIs -->
+        <div class="kpi-grid" style="margin-bottom: 22px">
+          <div class="kpi-card blue">
+            <div class="kpi-label">ต้นทุนรวม Make (ปี)</div>
+            <div class="kpi-value" id="kpi_make_total">-</div>
+            <div class="kpi-unit">บาท</div>
+          </div>
+          <div class="kpi-card orange">
+            <div class="kpi-label">ต้นทุนรวม Buy (ปี)</div>
+            <div class="kpi-value" id="kpi_buy_total">-</div>
+            <div class="kpi-unit">บาท</div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">ผลต่างที่ประหยัดได้</div>
+            <div class="kpi-value" id="kpi_saving">-</div>
+            <div class="kpi-unit">บาท</div>
+          </div>
+          <div class="kpi-card" id="kpi_bep_card">
+            <div class="kpi-label">Indifference Point</div>
+            <div class="kpi-value" id="kpi_bep">-</div>
+            <div class="kpi-unit">หน่วย</div>
+          </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="card full">
+          <div class="card-body">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="showTab('tab-cost')">
+                💰 ต้นทุนที่เกี่ยวข้อง
+              </button>
+              <button class="tab-btn" onclick="showTab('tab-chart')">
+                📈 กราฟวิเคราะห์
+              </button>
+              <button class="tab-btn" onclick="showTab('tab-weighted')">
+                ⚖️ Weighted Score
+              </button>
+              <button class="tab-btn" onclick="showTab('tab-strategic')">
+                🎯 เชิงกลยุทธ์
+              </button>
+              <button class="tab-btn" onclick="showTab('tab-sensitivity')">
+                🔬 Sensitivity
+              </button>
+            </div>
+
+            <!-- TAB: COST -->
+            <div id="tab-cost" class="tab-content active">
+              <div class="grid-2">
+                <div>
+                  <div class="section-title">
+                    สรุปต้นทุนที่เกี่ยวข้อง (Relevant Costs)
+                  </div>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>รายการต้นทุน</th>
+                        <th class="td-right">Make (บาท)</th>
+                        <th class="td-right">Buy (บาท)</th>
+                        <th class="td-right">ผลต่าง</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cost-table-body"></tbody>
+                  </table>
+                  <div
+                    style="
+                      margin-top: 14px;
+                      padding: 12px;
+                      background: #f0f4ff;
+                      border-radius: 8px;
+                      font-size: 0.85rem;
+                      color: var(--text-muted);
+                    "
+                  >
+                    <strong>หมายเหตุ:</strong> ต้นทุนคงที่เดิม (Sunk Cost)
+                    ไม่รวมอยู่ในการวิเคราะห์ต้นทุนที่เกี่ยวข้อง
+                    เนื่องจากเป็นต้นทุนที่เกิดขึ้นแล้วและไม่สามารถเปลี่ยนแปลงได้
+                  </div>
+                </div>
+                <div>
+                  <div class="section-title">
+                    ต้นทุนต่อหน่วย (Unit Cost Analysis)
+                  </div>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>รายการ</th>
+                        <th class="td-right">Make</th>
+                        <th class="td-right">Buy</th>
+                      </tr>
+                    </thead>
+                    <tbody id="unit-table-body"></tbody>
+                  </table>
+                  <div style="margin-top: 18px">
+                    <div class="section-title">
+                      แผนภาพ Waterfall — ผลต่างต้นทุน
+                    </div>
+                    <div class="chart-wrap-sm">
+                      <canvas id="waterfallChart"></canvas>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: CHART -->
+            <div id="tab-chart" class="tab-content">
+              <div class="grid-2">
+                <div>
+                  <div class="section-title">
+                    กราฟต้นทุนรวม vs ปริมาณ (Total Cost Line)
+                  </div>
+                  <div class="chart-wrap">
+                    <canvas id="costLineChart"></canvas>
+                  </div>
+                </div>
+                <div>
+                  <div class="section-title">
+                    กราฟเปรียบเทียบส่วนประกอบต้นทุน (Component Bar)
+                  </div>
+                  <div class="chart-wrap">
+                    <canvas id="componentBarChart"></canvas>
+                  </div>
+                </div>
+                <div>
+                  <div class="section-title">สัดส่วนต้นทุน Make (Pie)</div>
+                  <div class="chart-wrap-sm">
+                    <canvas id="makePieChart"></canvas>
+                  </div>
+                </div>
+                <div>
+                  <div class="section-title">สัดส่วนต้นทุน Buy (Pie)</div>
+                  <div class="chart-wrap-sm">
+                    <canvas id="buyPieChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: WEIGHTED SCORE -->
+            <div id="tab-weighted" class="tab-content">
+              <div class="grid-2">
+                <div>
+                  <div class="section-title">
+                    ระบบคะแนนถ่วงน้ำหนัก (Weighted Score Analysis)
+                  </div>
+                  <p
+                    style="
+                      font-size: 0.88rem;
+                      color: var(--text-muted);
+                      margin-bottom: 14px;
+                    "
+                  >
+                    กำหนดน้ำหนัก (%) และให้คะแนน Make/Buy (1-10) ในแต่ละปัจจัย
+                  </p>
+                  <div class="ws-row ws-header">
+                    <div>ปัจจัย</div>
+                    <div style="text-align: center">น้ำหนัก%</div>
+                    <div style="text-align: center">Make Score</div>
+                    <div style="text-align: center">Buy Score</div>
+                    <div style="text-align: center"></div>
+                  </div>
+                  <div id="ws-factors"></div>
+                  <div
+                    class="ws-row"
+                    style="
+                      border-top: 2px solid var(--accent);
+                      margin-top: 8px;
+                      padding-top: 12px;
+                    "
+                  >
+                    <div class="ws-total">คะแนนรวมถ่วงน้ำหนัก</div>
+                    <div
+                      id="ws-weight-total"
+                      style="text-align: center; font-weight: 700"
+                    ></div>
+                    <div
+                      id="ws-make-total"
+                      class="ws-score-make ws-total"
+                    ></div>
+                    <div id="ws-buy-total" class="ws-score-buy ws-total"></div>
+                    <div></div>
+                  </div>
+                  <div
+                    id="ws-verdict"
+                    style="
+                      margin-top: 14px;
+                      padding: 14px;
+                      border-radius: 10px;
+                      font-weight: 700;
+                      font-size: 1rem;
+                    "
+                  ></div>
+                </div>
+                <div>
+                  <div class="section-title">กราฟคะแนนถ่วงน้ำหนัก</div>
+                  <div class="chart-wrap">
+                    <canvas id="wsRadarChart"></canvas>
+                  </div>
+                  <div class="chart-wrap-sm" style="margin-top: 12px">
+                    <canvas id="wsBarChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: STRATEGIC -->
+            <div id="tab-strategic" class="tab-content">
+              <div class="grid-2">
+                <div>
+                  <div class="section-title">การวิเคราะห์เชิงกลยุทธ์</div>
+                  <div id="strategic-analysis"></div>
+                </div>
+                <div>
+                  <div class="section-title">
+                    Matrix: ความสำคัญเชิงกลยุทธ์ vs ความสามารถในการผลิต
+                  </div>
+                  <div class="chart-wrap">
+                    <canvas id="matrixChart"></canvas>
+                  </div>
+                  <div
+                    style="margin-top: 14px"
+                    id="strategic-recommendation"
+                  ></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: SENSITIVITY -->
+            <div id="tab-sensitivity" class="tab-content">
+              <div class="grid-2">
+                <div>
+                  <div class="section-title">
+                    การวิเคราะห์ความไว (Sensitivity Analysis)
+                  </div>
+                  <p
+                    style="
+                      font-size: 0.88rem;
+                      color: var(--text-muted);
+                      margin-bottom: 14px;
+                    "
+                  >
+                    ปรับค่าเพื่อดูผลกระทบต่อการตัดสินใจ
+                  </p>
+                  <div
+                    class="sens-row"
+                    style="
+                      font-size: 0.8rem;
+                      font-weight: 700;
+                      color: var(--text-muted);
+                    "
+                  >
+                    <div>พารามิเตอร์</div>
+                    <div>ค่า</div>
+                    <div>ผลต่าง</div>
+                  </div>
+                  <div id="sensitivity-sliders"></div>
+                </div>
+                <div>
+                  <div class="section-title">
+                    กราฟ Sensitivity — ผลต่างต้นทุนตามปริมาณ
+                  </div>
+                  <div class="chart-wrap"><canvas id="sensChart"></canvas></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <script>
-      // =============================================
-      // HELPER FUNCTIONS
-      // =============================================
+      // ==================== STATE ====================
+      let charts = {};
+      let wsFactors = [
+        {
+          name: 'ต้นทุนรวม (Financial)',
+          weight: 30,
+          makeScore: 7,
+          buyScore: 6,
+        },
+        { name: 'คุณภาพผลิตภัณฑ์', weight: 15, makeScore: 8, buyScore: 7 },
+        {
+          name: 'ความยืดหยุ่นในการผลิต',
+          weight: 10,
+          makeScore: 8,
+          buyScore: 5,
+        },
+        {
+          name: 'ความเสี่ยงซัพพลายเออร์',
+          weight: 10,
+          makeScore: 9,
+          buyScore: 5,
+        },
+        {
+          name: 'เทคโนโลยีหลัก/Core Competency',
+          weight: 15,
+          makeScore: 8,
+          buyScore: 4,
+        },
+        {
+          name: 'ความสามารถด้านกำลังการผลิต',
+          weight: 10,
+          makeScore: 6,
+          buyScore: 8,
+        },
+        {
+          name: 'ระยะเวลานำ (Lead Time)',
+          weight: 5,
+          makeScore: 7,
+          buyScore: 6,
+        },
+        { name: 'ผลกระทบด้านแรงงาน', weight: 5, makeScore: 5, buyScore: 8 },
+      ];
 
-      function fmtNum(n, decimals = 0) {
-        if (!isFinite(n)) return '∞';
-        return n.toLocaleString('th-TH', {
-          minimumFractionDigits: decimals,
-          maximumFractionDigits: decimals,
-        });
+      let sensitivityData = {};
+
+      // ==================== INPUT GETTERS ====================
+      function getInputVal(id) {
+        return parseFloat(document.getElementById(id).value) || 0;
       }
 
-      function fmtBaht(n, decimals = 2) {
-        return '฿' + fmtNum(n, decimals);
-      }
-
-      function getVal(id) {
-        const v = parseFloat(document.getElementById(id).value);
-        return isNaN(v) ? 0 : v;
-      }
-
-      // =============================================
-      // COST CALCULATION FUNCTIONS
-      // =============================================
-
-      function calcMakeCosts(units, dm, dl, voh, avoidFixed, oppCost) {
-        const varPerUnit = dm + dl + voh;
-        const totalVar = varPerUnit * units;
-        const totalFixed = avoidFixed + oppCost;
-        const totalRelevant = totalVar + totalFixed;
-        return { varPerUnit, totalVar, totalFixed, totalRelevant };
-      }
-
-      function calcBuyCosts(units, buyPrice, ordering, avoidFixed) {
-        const totalPurchase = buyPrice * units;
-        const totalRelevant = totalPurchase + ordering - avoidFixed;
-        return { totalPurchase, ordering, avoidFixed, totalRelevant };
-      }
-
-      function calcDifferential(makeCost, buyCost) {
-        return makeCost - buyCost;
-      }
-
-      function calcCostPerUnit(total, units) {
-        return units > 0 ? total / units : 0;
-      }
-
-      /**
-       * Break-even point calculation
-       * Make total = Buy total
-       * (DM+DL+VOH)*Q + AvoidFixed_make + OppCost
-       *   = buyPrice*Q + ordering - AvoidFixed_buy
-       *
-       * Solve for Q:
-       * Q*(varMakePerUnit - buyPrice) = ordering - avoidFixed_buy - avoidFixed_make - oppCost
-       * Q = (ordering - avoidFixed_buy - avoidFixed_make - oppCost) / (varMakePerUnit - buyPrice)
-       */
-      function calcBreakEven(
-        varMakePerUnit,
-        buyPrice,
-        avoidFixedMake,
-        avoidFixedBuy,
-        ordering,
-        oppCost
-      ) {
-        const numerator = ordering - avoidFixedBuy - avoidFixedMake - oppCost;
-        const denominator = varMakePerUnit - buyPrice;
-        if (denominator === 0) return null; // parallel lines - no break-even
-        const q = numerator / denominator;
-        return q; // may be negative (no valid BEP in positive domain)
-      }
-
-      function calcSavingsPercentage(lower, higher) {
-        if (higher === 0) return 0;
-        return ((higher - lower) / higher) * 100;
-      }
-
-      // =============================================
-      // UI RENDERING FUNCTIONS
-      // =============================================
-
-      function renderVerdict(winner, diff, units) {
-        const card = document.getElementById('verdictCard');
-        const perUnit = Math.abs(diff) / units;
-        if (winner === 'MAKE') {
-          card.className = 'result-hero make-win';
-          card.innerHTML = `
-      <div class="verdict-label">คำแนะนำ</div>
-      <div class="verdict-main">✅ ผลิตเอง (MAKE)</div>
-      <div class="verdict-saving">
-        ประหยัดกว่าการซื้อ <span>${fmtBaht(Math.abs(diff))}</span> ต่อปี
-        (${fmtBaht(perUnit, 2)} / หน่วย)
-      </div>`;
-        } else {
-          card.className = 'result-hero buy-win';
-          card.innerHTML = `
-      <div class="verdict-label">คำแนะนำ</div>
-      <div class="verdict-main">🛒 ซื้อจากภายนอก (BUY)</div>
-      <div class="verdict-saving">
-        ประหยัดกว่าการผลิตเอง <span>${fmtBaht(Math.abs(diff))}</span> ต่อปี
-        (${fmtBaht(perUnit, 2)} / หน่วย)
-      </div>`;
-        }
-      }
-
-      function renderTable(inputs, make, buy, units, unavoidFixed) {
-        const diff = buy.totalRelevant - make.totalRelevant;
-        const table = document.getElementById('compTable');
-
-        const rows = [
-          [
-            'วัตถุดิบทางตรง (DM)',
-            make.totalVar - (inputs.dl + inputs.voh) * units,
-            null,
-            null,
-          ],
-          ['แรงงานทางตรง (DL)', inputs.dl * units, null, null],
-          ['โสหุ้ยผันแปร (VOH)', inputs.voh * units, null, null],
-          ['ราคาซื้อ (Purchase Price)', null, buy.totalPurchase, null],
-          ['ต้นทุนสั่งซื้อ/ขนส่ง', null, buy.ordering, null],
-          ['Avoidable Fixed OH (Make)', inputs.avoidFixed, null, null],
-          ['Opportunity Cost', inputs.oppCost, null, null],
-          [
-            'Fixed ที่ประหยัดได้ถ้าซื้อ',
-            null,
-            null,
-            buy.avoidFixed > 0 ? `(${fmtBaht(buy.avoidFixed)})` : '-',
-          ],
-          ['ต้นทุนคงที่หลีกเลี่ยงไม่ได้*', unavoidFixed, unavoidFixed, null],
-        ];
-
-        let html = `
-    <thead>
-      <tr>
-        <th>รายการต้นทุน</th>
-        <th class="make-val">Make</th>
-        <th class="buy-val">Buy</th>
-        <th>ผลต่าง</th>
-      </tr>
-    </thead>
-    <tbody>`;
-
-        // Build simplified display
-        const items = [
-          { label: 'วัตถุดิบทางตรง (DM)', make: inputs.dm * units, buy: null },
-          { label: 'แรงงานทางตรง (DL)', make: inputs.dl * units, buy: null },
-          { label: 'โสหุ้ยผันแปร (VOH)', make: inputs.voh * units, buy: null },
-          { label: 'ราคาซื้อ', make: null, buy: buy.totalPurchase },
-          { label: 'ต้นทุนสั่งซื้อ/ขนส่ง', make: null, buy: buy.ordering },
-          { label: 'Avoidable Fixed OH', make: inputs.avoidFixed, buy: null },
-          { label: 'Opportunity Cost', make: inputs.oppCost, buy: null },
-          {
-            label: 'Fixed ประหยัดได้ถ้าซื้อ',
-            make: null,
-            buy: -buy.avoidFixed,
-          },
-        ];
-
-        for (const item of items) {
-          const makeStr =
-            item.make !== null && item.make > 0
-              ? fmtBaht(item.make)
-              : item.make === 0
-              ? '-'
-              : '-';
-          const buyStr =
-            item.buy !== null && item.buy !== 0
-              ? fmtBaht(Math.abs(item.buy)) + (item.buy < 0 ? ' ลดหย่อน' : '')
-              : '-';
-
-          // diff for this row
-          let d = '-';
-          if (item.make !== null && item.buy !== null) {
-            d = fmtBaht(item.make - item.buy);
-          }
-
-          html += `<tr>
-      <td>${item.label}</td>
-      <td class="make-val">${
-        item.make !== null && item.make > 0 ? fmtBaht(item.make) : '-'
-      }</td>
-      <td class="buy-val">${
-        item.buy !== null
-          ? item.buy < 0
-            ? `<span style="color:#4caf50">(${fmtBaht(
-                Math.abs(item.buy)
-              )})</span>`
-            : fmtBaht(item.buy)
-          : '-'
-      }</td>
-      <td>-</td>
-    </tr>`;
-        }
-
-        const totalDiff = make.totalRelevant - buy.totalRelevant;
-        html += `<tr>
-    <td>รวมต้นทุนที่เกี่ยวข้อง</td>
-    <td class="make-val">${fmtBaht(make.totalRelevant)}</td>
-    <td class="buy-val">${fmtBaht(buy.totalRelevant)}</td>
-    <td class="${totalDiff < 0 ? 'diff-negative' : 'diff-positive'}">
-      ${totalDiff >= 0 ? '▼ Make ถูกกว่า ' : '▲ Buy ถูกกว่า '}${fmtBaht(
-          Math.abs(totalDiff)
-        )}
-    </td>
-  </tr></tbody>`;
-
-        table.innerHTML = html;
-      }
-
-      function renderBarChart(makeTotal, buyTotal) {
-        const max = Math.max(makeTotal, buyTotal);
-        const makeW = max > 0 ? (makeTotal / max) * 100 : 0;
-        const buyW = max > 0 ? (buyTotal / max) * 100 : 0;
-
-        document.getElementById('barChart').innerHTML = `
-    <div style="margin-top:16px;font-size:0.8rem;color:#8ab4c4;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">Visual Comparison</div>
-    <div class="bar-row">
-      <div class="bar-label">Make</div>
-      <div class="bar-track">
-        <div class="bar-fill make" style="width:${makeW}%">
-          ${makeW > 20 ? 'ผลิตเอง' : ''}
-        </div>
-      </div>
-      <div class="bar-amount">${fmtBaht(makeTotal)}</div>
-    </div>
-    <div class="bar-row">
-      <div class="bar-label">Buy</div>
-      <div class="bar-track">
-        <div class="bar-fill buy" style="width:${buyW}%">
-          ${buyW > 20 ? 'ซื้อภายนอก' : ''}
-        </div>
-      </div>
-      <div class="bar-amount">${fmtBaht(buyTotal)}</div>
-    </div>`;
-      }
-
-      function renderBreakEven(bep, varMake, buyPrice, units) {
-        const html = document.getElementById('beGrid');
-        const validBep = bep !== null && bep > 0 && isFinite(bep);
-
-        let bepHtml = '';
-        if (!validBep) {
-          bepHtml = `<div class="be-item" style="grid-column:span 2">
-      <div class="be-label">จุดคุ้มทุน</div>
-      <div class="be-val" style="font-size:1rem">ไม่มีจุดตัด</div>
-      <div class="be-unit">(ต้นทุนคงที่ไม่แตกต่าง หรือ ต้นทุนผันแปร/หน่วย เท่ากัน)</div>
-    </div>`;
-        } else {
-          const costAtBep = Math.min(varMake * bep, bep * buyPrice); // approximate
-          bepHtml = `
-      <div class="be-item">
-        <div class="be-label">จุดคุ้มทุน</div>
-        <div class="be-val">${fmtNum(Math.round(bep))}</div>
-        <div class="be-unit">หน่วย</div>
-      </div>
-      <div class="be-item">
-        <div class="be-label">ปริมาณปัจจุบัน</div>
-        <div class="be-val">${fmtNum(units)}</div>
-        <div class="be-unit">หน่วย / ปี</div>
-      </div>
-      <div class="be-item" style="grid-column:span 2">
-        <div class="be-label">ตีความ</div>
-        <div class="be-val" style="font-size:0.9rem;color:#ccc;font-weight:400;margin-top:4px;">
-          ${
-            units >= bep
-              ? `ปริมาณ ${fmtNum(units)} หน่วย ≥ BEP ${fmtNum(
-                  Math.round(bep)
-                )} หน่วย → ผลิตเองได้เปรียบ`
-              : `ปริมาณ ${fmtNum(units)} หน่วย < BEP ${fmtNum(
-                  Math.round(bep)
-                )} หน่วย → ซื้อคุ้มกว่า`
-          }
-        </div>
-      </div>`;
-        }
-        html.innerHTML = bepHtml;
-      }
-
-      function renderQualitative(winner) {
-        const grid = document.getElementById('qualGrid');
-        const factors = [
-          {
-            title: 'คุณภาพ & การควบคุม',
-            text:
-              winner === 'MAKE'
-                ? 'ผลิตเองช่วยควบคุมมาตรฐานได้ดีกว่า'
-                : 'ต้องกำหนด Spec และ QC ผู้ขายให้ชัดเจน',
-          },
-          {
-            title: 'ความยืดหยุ่น',
-            text:
-              winner === 'MAKE'
-                ? 'ปรับปริมาณผลิตได้ตามความต้องการ'
-                : 'ขึ้นกับความสามารถและนโยบายผู้ขาย',
-          },
-          {
-            title: 'ความลับทางธุรกิจ',
-            text:
-              winner === 'MAKE'
-                ? 'ปกป้องสูตรและกระบวนการได้ดี'
-                : 'มีความเสี่ยงด้านการรั่วไหลข้อมูล',
-          },
-          {
-            title: 'ความเสี่ยงห่วงโซ่อุปทาน',
-            text:
-              winner === 'BUY'
-                ? 'ควรมีผู้ขายสำรอง (Multi-sourcing)'
-                : 'พึ่งพาตนเองลดความเสี่ยงการขาดแคลน',
-          },
-        ];
-
-        grid.innerHTML = factors
-          .map(
-            (f) => `
-    <div class="qual-item">
-      <div class="q-title">${f.title}</div>
-      <div class="q-text">${f.text}</div>
-    </div>`
-          )
-          .join('');
-      }
-
-      function renderInsights(
-        winner,
-        makeTotal,
-        buyTotal,
-        makePerUnit,
-        buyPerUnit,
-        bep,
-        units,
-        diff
-      ) {
-        const list = document.getElementById('insightList');
-        const savePct = calcSavingsPercentage(
-          winner === 'MAKE' ? makeTotal : buyTotal,
-          winner === 'MAKE' ? buyTotal : makeTotal
-        );
-
-        const insights = [
-          {
-            dot: winner === 'MAKE' ? 'dot-blue' : 'dot-orange',
-            text: `ต้นทุนรวมที่เกี่ยวข้อง (Relevant Cost): <strong>Make = ${fmtBaht(
-              makeTotal
-            )}</strong> | <strong>Buy = ${fmtBaht(buyTotal)}</strong>`,
-          },
-          {
-            dot: 'dot-green',
-            text: `${
-              winner === 'MAKE' ? 'ผลิตเอง' : 'ซื้อภายนอก'
-            }ประหยัดกว่า <strong>${fmtBaht(
-              Math.abs(diff)
-            )}</strong> คิดเป็น <strong>${savePct.toFixed(
-              1
-            )}%</strong> ของต้นทุนทางเลือกที่แพงกว่า`,
-          },
-          {
-            dot: 'dot-blue',
-            text: `ต้นทุนต่อหน่วย: Make = ${fmtBaht(
-              makePerUnit,
-              2
-            )} | Buy = ${fmtBaht(buyPerUnit, 2)} (ต่างกัน ${fmtBaht(
-              Math.abs(makePerUnit - buyPerUnit),
-              2
-            )}/หน่วย)`,
-          },
-          {
-            dot: bep !== null && bep > 0 ? 'dot-purple' : 'dot-orange',
-            text:
-              bep !== null && bep > 0
-                ? `จุดคุ้มทุน (Break-even) อยู่ที่ <strong>${fmtNum(
-                    Math.round(bep)
-                  )} หน่วย</strong> — ปัจจุบันผลิต ${fmtNum(units)} หน่วย (${
-                    units >= bep
-                      ? 'เกิน BEP → Make ดีกว่า'
-                      : 'ต่ำกว่า BEP → Buy ดีกว่า'
-                  })`
-                : 'ไม่พบจุดคุ้มทุนที่เป็นบวก — ทางเลือกหนึ่งดีกว่าในทุกระดับปริมาณ',
-          },
-          {
-            dot: 'dot-green',
-            text: 'ต้นทุนคงที่ที่หลีกเลี่ยงไม่ได้ (Unavoidable Fixed Cost) <strong>ไม่เกี่ยวข้องกับการตัดสินใจ</strong> เพราะเกิดขึ้นไม่ว่าเลือกทางใด',
-          },
-          {
-            dot: 'dot-orange',
-            text: 'ควรทบทวนการตัดสินใจทุกปี หรือเมื่อปริมาณความต้องการ ราคาวัตถุดิบ หรือราคาตลาดเปลี่ยนแปลงอย่างมีนัยสำคัญ',
-          },
-        ];
-
-        list.innerHTML = insights
-          .map(
-            (i) => `
-    <li>
-      <div class="dot ${i.dot}"></div>
-      <span>${i.text}</span>
-    </li>`
-          )
-          .join('');
-      }
-
-      // =============================================
-      // MAIN ANALYSIS FUNCTION
-      // =============================================
-
-      function runAnalysis() {
-        // Gather inputs
-        const units = getVal('units');
-        if (units <= 0) {
-          alert('กรุณาระบุปริมาณที่ต้องการ (หน่วย/ปี) ให้มากกว่า 0');
-          return;
-        }
-
-        const inputs = {
-          dm: getVal('makeDM'),
-          dl: getVal('makeDL'),
-          voh: getVal('makeVOH'),
-          avoidFixed: getVal('makeAvoidFixed'),
-          oppCost: getVal('makeOpportunity'),
-          unavoidFixed: getVal('makeUnavoidFixed'),
-          buyPrice: getVal('buyPrice'),
-          ordering: getVal('buyOrdering'),
-          buyAvoidFixed: getVal('buyAvoidFixed'),
+      function getMakeInputs() {
+        return {
+          dm: getInputVal('m_dm'),
+          dl: getInputVal('m_dl'),
+          voh: getInputVal('m_voh'),
+          vother: getInputVal('m_vother'),
+          dep: getInputVal('m_dep'),
+          maint: getInputVal('m_maint'),
+          super_: getInputVal('m_super'),
+          fother: getInputVal('m_fother'),
+          opp: getInputVal('m_opp'),
+          space: getInputVal('m_space'),
         };
-
-        // Calculate costs
-        const make = calcMakeCosts(
-          units,
-          inputs.dm,
-          inputs.dl,
-          inputs.voh,
-          inputs.avoidFixed,
-          inputs.oppCost
-        );
-        const buy = calcBuyCosts(
-          units,
-          inputs.buyPrice,
-          inputs.ordering,
-          inputs.buyAvoidFixed
-        );
-
-        const diff = calcDifferential(make.totalRelevant, buy.totalRelevant);
-        const winner = diff <= 0 ? 'MAKE' : 'BUY';
-
-        const makePerUnit = calcCostPerUnit(make.totalRelevant, units);
-        const buyPerUnit = calcCostPerUnit(buy.totalRelevant, units);
-
-        const varMakePerUnit = inputs.dm + inputs.dl + inputs.voh;
-        const bep = calcBreakEven(
-          varMakePerUnit,
-          inputs.buyPrice,
-          inputs.avoidFixed,
-          inputs.buyAvoidFixed,
-          inputs.ordering,
-          inputs.oppCost
-        );
-
-        // Render
-        renderVerdict(winner, diff, units);
-        renderTable(inputs, make, buy, units, inputs.unavoidFixed);
-        renderBarChart(make.totalRelevant, buy.totalRelevant);
-        renderBreakEven(bep, varMakePerUnit, inputs.buyPrice, units);
-        renderQualitative(winner);
-        renderInsights(
-          winner,
-          make.totalRelevant,
-          buy.totalRelevant,
-          makePerUnit,
-          buyPerUnit,
-          bep,
-          units,
-          diff
-        );
-
-        // Show results
-        const resultsEl = document.getElementById('results');
-        resultsEl.style.display = 'block';
-        setTimeout(
-          () =>
-            resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }),
-          100
-        );
+      }
+      function getBuyInputs() {
+        return {
+          price: getInputVal('b_price'),
+          ship: getInputVal('b_ship'),
+          qc: getInputVal('b_qc'),
+          vother: getInputVal('b_vother'),
+          contract: getInputVal('b_contract'),
+          inv: getInputVal('b_inv'),
+          mgmt: getInputVal('b_mgmt'),
+          fother: getInputVal('b_fother'),
+          sunk: getInputVal('b_sunk'),
+        };
+      }
+      function getQty() {
+        return Math.max(1, getInputVal('qty'));
       }
 
-      // =============================================
-      // RESET FUNCTION
-      // =============================================
+      // ==================== COST CALCULATIONS ====================
+      function calcMakeVariablePerUnit(m) {
+        return m.dm + m.dl + m.voh + m.vother;
+      }
+      function calcMakeFixedTotal(m) {
+        return m.dep + m.maint + m.super_ + m.fother;
+      }
+      function calcMakeOpportunityCost(m) {
+        return m.opp + m.space;
+      }
+      function calcMakeTotalCost(m, qty) {
+        const varTotal = calcMakeVariablePerUnit(m) * qty;
+        const fixTotal = calcMakeFixedTotal(m);
+        const oppCost = calcMakeOpportunityCost(m);
+        return varTotal + fixTotal + oppCost;
+      }
 
-      function resetForm() {
-        const ids = [
-          'productName',
-          'units',
-          'buyPrice',
-          'buyOrdering',
-          'buyAvoidFixed',
-          'makeDM',
-          'makeDL',
-          'makeVOH',
-          'makeAvoidFixed',
-          'makeOpportunity',
-          'makeUnavoidFixed',
-        ];
-        ids.forEach((id) => {
-          document.getElementById(id).value = '';
+      function calcBuyVariablePerUnit(b) {
+        return b.price + b.ship + b.qc + b.vother;
+      }
+      function calcBuyFixedTotal(b) {
+        return b.contract + b.inv + b.mgmt + b.fother;
+      }
+      function calcBuyTotalCost(b, qty) {
+        const varTotal = calcBuyVariablePerUnit(b) * qty;
+        const fixTotal = calcBuyFixedTotal(b);
+        return varTotal + fixTotal;
+        // Note: sunk cost excluded from relevant cost analysis
+      }
+
+      function calcUnitCosts(m, b, qty) {
+        const makeTot = calcMakeTotalCost(m, qty);
+        const buyTot = calcBuyTotalCost(b, qty);
+        return {
+          makePerUnit: makeTot / qty,
+          buyPerUnit: buyTot / qty,
+          makeTot,
+          buyTot,
+        };
+      }
+
+      // Indifference point: makeFixed + makeVar*q = buyFixed + buyVar*q
+      // => q = (buyFixed - makeFixed) / (makeVar - buyVar)
+      function calcIndifferencePoint(m, b) {
+        const makeVar = calcMakeVariablePerUnit(m);
+        const buyVar = calcBuyVariablePerUnit(b);
+        const makeFix = calcMakeFixedTotal(m) + calcMakeOpportunityCost(m);
+        const buyFix = calcBuyFixedTotal(b);
+        const denom = makeVar - buyVar;
+        if (Math.abs(denom) < 0.001) return null;
+        return (buyFix - makeFix) / denom;
+      }
+
+      // ==================== WEIGHTED SCORE CALC ====================
+      function calcWeightedScore() {
+        let makeTotal = 0,
+          buyTotal = 0,
+          weightSum = 0;
+        wsFactors.forEach((f) => {
+          const w = f.weight / 100;
+          makeTotal += w * f.makeScore;
+          buyTotal += w * f.buyScore;
+          weightSum += f.weight;
         });
-        document.getElementById('results').style.display = 'none';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return {
+          makeTotal: makeTotal.toFixed(2),
+          buyTotal: buyTotal.toFixed(2),
+          weightSum,
+        };
       }
 
-      // =============================================
-      // LOAD DEMO DATA
-      // =============================================
+      // ==================== FORMATTING ====================
+      function fmt(n) {
+        if (n === null || n === undefined || isNaN(n)) return '-';
+        return n.toLocaleString('th-TH', { maximumFractionDigits: 2 });
+      }
+      function fmtDiff(make, buy) {
+        const d = make - buy;
+        const cls = d > 0 ? 'highlight-buy' : d < 0 ? 'highlight-make' : '';
+        const sign = d > 0 ? '+' : '';
+        return `<span class="${cls}">${sign}${fmt(d)}</span>`;
+      }
+      function destroyChart(key) {
+        if (charts[key]) {
+          charts[key].destroy();
+          charts[key] = null;
+        }
+      }
 
-      (function loadDemo() {
-        document.getElementById('productName').value = 'ชิ้นส่วน A-100';
-        document.getElementById('units').value = '10000';
-        document.getElementById('makeDM').value = '150';
-        document.getElementById('makeDL').value = '100';
-        document.getElementById('makeVOH').value = '80';
-        document.getElementById('makeAvoidFixed').value = '50000';
-        document.getElementById('makeOpportunity').value = '20000';
-        document.getElementById('makeUnavoidFixed').value = '30000';
-        document.getElementById('buyPrice').value = '400';
-        document.getElementById('buyOrdering').value = '25000';
-        document.getElementById('buyAvoidFixed').value = '0';
-      })();
+      // ==================== UI RENDER ====================
+      function renderDecisionBanner(makeTot, buyTot) {
+        const diff = Math.abs(makeTot - buyTot);
+        const pct = ((diff / Math.max(makeTot, buyTot)) * 100).toFixed(1);
+        const el = document.getElementById('decision-banner');
+        if (makeTot < buyTot) {
+          el.className = 'result-banner make';
+          el.innerHTML = `<div class="banner-icon">🏭</div><div>
+      <div class="banner-title" style="color:#2e7d32;">✅ แนะนำ: ผลิตเอง (MAKE)</div>
+      <div class="banner-sub">ต้นทุนรวมถูกกว่า Buy ประมาณ <strong>${fmt(
+        diff
+      )} บาท/ปี</strong> (${pct}%) | ต้นทุน Make = ${fmt(
+            makeTot
+          )} | Buy = ${fmt(buyTot)} บาท</div>
+    </div>`;
+        } else if (buyTot < makeTot) {
+          el.className = 'result-banner buy';
+          el.innerHTML = `<div class="banner-icon">🛒</div><div>
+      <div class="banner-title" style="color:#c62828;">⚡ แนะนำ: ซื้อจากภายนอก (BUY)</div>
+      <div class="banner-sub">ต้นทุนรวมถูกกว่า Make ประมาณ <strong>${fmt(
+        diff
+      )} บาท/ปี</strong> (${pct}%) | ต้นทุน Buy = ${fmt(buyTot)} | Make = ${fmt(
+            makeTot
+          )} บาท</div>
+    </div>`;
+        } else {
+          el.className = 'result-banner neutral';
+          el.innerHTML = `<div class="banner-icon">⚖️</div><div>
+      <div class="banner-title" style="color:#e65100;">เท่าเทียมกัน — พิจารณาปัจจัยเชิงกลยุทธ์</div>
+      <div class="banner-sub">ต้นทุนทั้งสองทางเลือกเท่ากัน พิจารณาปัจจัยเชิงคุณภาพเป็นหลัก</div>
+    </div>`;
+        }
+      }
+
+      function renderKPIs(makeTot, buyTot, bep) {
+        const saving = Math.abs(makeTot - buyTot);
+        const savingLabel =
+          makeTot < buyTot ? `ประหยัดจาก Make` : `ประหยัดจาก Buy`;
+        document.getElementById('kpi_make_total').textContent = fmt(makeTot);
+        document.getElementById('kpi_buy_total').textContent = fmt(buyTot);
+        document.getElementById('kpi_saving').textContent = fmt(saving);
+        document
+          .getElementById('kpi_saving')
+          .parentElement.querySelector('.kpi-label').textContent = savingLabel;
+        document.getElementById('kpi_bep').textContent =
+          bep !== null && bep > 0 ? fmt(Math.round(bep)) : 'ไม่มี';
+        if (makeTot < buyTot)
+          document.getElementById('kpi_bep_card').className = 'kpi-card green';
+        else document.getElementById('kpi_bep_card').className = 'kpi-card red';
+      }
+
+      function renderCostTable(m, b, qty) {
+        const makeVar = calcMakeVariablePerUnit(m);
+        const makeFix = calcMakeFixedTotal(m);
+        const makeOpp = calcMakeOpportunityCost(m);
+        const buyVar = calcBuyVariablePerUnit(b);
+        const buyFix = calcBuyFixedTotal(b);
+        const makeVarT = makeVar * qty,
+          buyVarT = buyVar * qty;
+        const rows = [
+          ['ต้นทุนผันแปรรวม', makeVarT, buyVarT],
+          ['  - วัตถุดิบทางตรง', m.dm * qty, '-'],
+          ['  - แรงงานทางตรง', m.dl * qty, '-'],
+          ['  - โสหุ้ยผันแปร', m.voh * qty, '-'],
+          ['  - ต้นทุนผันแปรอื่น', m.vother * qty, '-'],
+          ['  - ราคาซื้อ', '-', b.price * qty],
+          ['  - ค่าขนส่ง', '-', b.ship * qty],
+          ['  - ค่าตรวจสอบ QC', '-', b.qc * qty],
+          ['  - ต้นทุนผันแปรอื่น (Buy)', '-', b.vother * qty],
+          ['ต้นทุนคงที่เพิ่มเติมรวม', makeFix, buyFix],
+          ['ค่าเสียโอกาส/พื้นที่', makeOpp, 0],
+        ];
+        const makeTot = makeVarT + makeFix + makeOpp;
+        const buyTot = buyVarT + buyFix;
+        rows.push(['<strong>ต้นทุนที่เกี่ยวข้องรวม</strong>', makeTot, buyTot]);
+        const tbody = document.getElementById('cost-table-body');
+        tbody.innerHTML = rows
+          .map(([label, mv, bv], i) => {
+            const isTotal = i === rows.length - 1;
+            const style = isTotal ? 'background:#f0f4ff;font-weight:700;' : '';
+            const mvFmt =
+              mv === '-' ? '<span style="color:#ccc">—</span>' : fmt(mv);
+            const bvFmt =
+              bv === '-' ? '<span style="color:#ccc">—</span>' : fmt(bv);
+            const diff = mv !== '-' && bv !== '-' ? fmtDiff(mv, bv) : '';
+            return `<tr style="${style}"><td>${label}</td><td class="td-right">${mvFmt}</td><td class="td-right">${bvFmt}</td><td class="td-right">${diff}</td></tr>`;
+          })
+          .join('');
+
+        // Unit cost table
+        const makeUnit = makeTot / qty,
+          buyUnit = buyTot / qty;
+        const unitRows = [
+          ['ต้นทุนผันแปร/หน่วย', makeVar, buyVar],
+          [
+            'ต้นทุนคงที่/หน่วย (alloc)',
+            (makeFix + makeOpp) / qty,
+            buyFix / qty,
+          ],
+          ['ต้นทุนรวม/หน่วย', makeUnit, buyUnit],
+        ];
+        document.getElementById('unit-table-body').innerHTML = unitRows
+          .map(
+            ([label, mv, bv]) =>
+              `<tr><td>${label}</td><td class="td-right">${fmt(
+                mv
+              )}</td><td class="td-right">${fmt(bv)}</td></tr>`
+          )
+          .join('');
+      }
+
+      // ==================== CHARTS ====================
+      function renderWaterfallChart(m, b, qty) {
+        destroyChart('waterfall');
+        const makeVar = calcMakeVariablePerUnit(m) * qty;
+        const makeFix = calcMakeFixedTotal(m) + calcMakeOpportunityCost(m);
+        const buyVar = calcBuyVariablePerUnit(b) * qty;
+        const buyFix = calcBuyFixedTotal(b);
+        const ctx = document.getElementById('waterfallChart').getContext('2d');
+        charts.waterfall = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: [
+              'Make\nVar',
+              'Make\nFixed',
+              'Make\nTotal',
+              'Buy\nVar',
+              'Buy\nFixed',
+              'Buy\nTotal',
+            ],
+            datasets: [
+              {
+                data: [
+                  makeVar,
+                  makeFix,
+                  makeVar + makeFix,
+                  buyVar,
+                  buyFix,
+                  buyVar + buyFix,
+                ],
+                backgroundColor: [
+                  '#90caf9',
+                  '#5c6bc0',
+                  '#1a237e',
+                  '#ffcc80',
+                  '#ef9a9a',
+                  '#c62828',
+                ],
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { ticks: { callback: (v) => (v / 1000).toFixed(0) + 'K' } },
+            },
+          },
+        });
+      }
+
+      function renderCostLineChart(m, b) {
+        destroyChart('costLine');
+        const makeVar = calcMakeVariablePerUnit(m);
+        const buyVar = calcBuyVariablePerUnit(b);
+        const makeFix = calcMakeFixedTotal(m) + calcMakeOpportunityCost(m);
+        const buyFix = calcBuyFixedTotal(b);
+        const maxQty = getQty() * 2;
+        const steps = 20;
+        const labels = [],
+          makeData = [],
+          buyData = [];
+        for (let i = 0; i <= steps; i++) {
+          const q = Math.round((maxQty * i) / steps);
+          labels.push(q.toLocaleString());
+          makeData.push(makeVar * q + makeFix);
+          buyData.push(buyVar * q + buyFix);
+        }
+        // BEP
+        const bep = calcIndifferencePoint(m, b);
+        const ctx = document.getElementById('costLineChart').getContext('2d');
+        charts.costLine = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Make Total Cost',
+                data: makeData,
+                borderColor: '#1a237e',
+                backgroundColor: 'rgba(26,35,126,0.07)',
+                tension: 0,
+                pointRadius: 0,
+                borderWidth: 2.5,
+                fill: true,
+              },
+              {
+                label: 'Buy Total Cost',
+                data: buyData,
+                borderColor: '#c62828',
+                backgroundColor: 'rgba(198,40,40,0.07)',
+                tension: 0,
+                pointRadius: 0,
+                borderWidth: 2.5,
+                fill: true,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top' },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) =>
+                    ctx.dataset.label + ': ' + fmt(ctx.raw) + ' บาท',
+                },
+              },
+              annotation:
+                bep && bep > 0
+                  ? {
+                      annotations: {
+                        line1: {
+                          type: 'line',
+                          xMin: bep / (maxQty / steps),
+                          xMax: bep / (maxQty / steps),
+                          borderColor: '#fb8c00',
+                          borderWidth: 2,
+                          borderDash: [6, 3],
+                          label: {
+                            display: true,
+                            content: 'BEP',
+                            position: 'end',
+                          },
+                        },
+                      },
+                    }
+                  : {},
+            },
+            scales: {
+              y: { ticks: { callback: (v) => (v / 1000).toFixed(0) + 'K' } },
+            },
+          },
+        });
+      }
+
+      function renderComponentBarChart(m, b, qty) {
+        destroyChart('componentBar');
+        const mDM = m.dm * qty,
+          mDL = m.dl * qty,
+          mVOH = m.voh * qty,
+          mVO = m.vother * qty;
+        const mFix = calcMakeFixedTotal(m),
+          mOpp = calcMakeOpportunityCost(m);
+        const bP = b.price * qty,
+          bS = b.ship * qty,
+          bQ = b.qc * qty,
+          bVO = b.vother * qty;
+        const bFix = calcBuyFixedTotal(b);
+        const ctx = document
+          .getElementById('componentBarChart')
+          .getContext('2d');
+        charts.componentBar = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Make', 'Buy'],
+            datasets: [
+              {
+                label: 'ต้นทุนหลัก/ราคาซื้อ',
+                data: [mDM, bP],
+                backgroundColor: '#3949ab',
+              },
+              {
+                label: 'แรงงาน/ค่าขนส่ง',
+                data: [mDL, bS],
+                backgroundColor: '#7986cb',
+              },
+              {
+                label: 'โสหุ้ย/QC',
+                data: [mVOH + mVO, bQ + bVO],
+                backgroundColor: '#9fa8da',
+              },
+              {
+                label: 'ต้นทุนคงที่',
+                data: [mFix, bFix],
+                backgroundColor: '#c5cae9',
+              },
+              {
+                label: 'ค่าเสียโอกาส',
+                data: [mOpp, 0],
+                backgroundColor: '#ffcc02',
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top' } },
+            scales: {
+              x: { stacked: true },
+              y: {
+                stacked: true,
+                ticks: { callback: (v) => (v / 1000).toFixed(0) + 'K' },
+              },
+            },
+          },
+        });
+      }
+
+      function renderPieCharts(m, b, qty) {
+        destroyChart('makePie');
+        destroyChart('buyPie');
+        const makeCtx = document
+          .getElementById('makePieChart')
+          .getContext('2d');
+        charts.makePie = new Chart(makeCtx, {
+          type: 'doughnut',
+          data: {
+            labels: [
+              'วัตถุดิบ',
+              'แรงงาน',
+              'โสหุ้ยผันแปร',
+              'ต้นทุนคงที่',
+              'ค่าเสียโอกาส',
+            ],
+            datasets: [
+              {
+                data: [
+                  m.dm * qty,
+                  m.dl * qty,
+                  (m.voh + m.vother) * qty,
+                  calcMakeFixedTotal(m),
+                  calcMakeOpportunityCost(m),
+                ],
+                backgroundColor: [
+                  '#3949ab',
+                  '#5c6bc0',
+                  '#7986cb',
+                  '#9fa8da',
+                  '#ffb300',
+                ],
+                borderWidth: 1,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'right', labels: { font: { size: 11 } } },
+            },
+          },
+        });
+        const buyCtx = document.getElementById('buyPieChart').getContext('2d');
+        charts.buyPie = new Chart(buyCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['ราคาซื้อ', 'ค่าขนส่ง', 'ค่า QC+อื่นๆ', 'ต้นทุนคงที่'],
+            datasets: [
+              {
+                data: [
+                  b.price * qty,
+                  b.ship * qty,
+                  (b.qc + b.vother) * qty,
+                  calcBuyFixedTotal(b),
+                ],
+                backgroundColor: ['#c62828', '#e53935', '#ef9a9a', '#ffcdd2'],
+                borderWidth: 1,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'right', labels: { font: { size: 11 } } },
+            },
+          },
+        });
+      }
+
+      // ==================== WEIGHTED SCORE UI ====================
+      function renderWSFactors() {
+        const container = document.getElementById('ws-factors');
+        container.innerHTML = wsFactors
+          .map(
+            (f, i) => `
+    <div class="ws-row">
+      <div style="font-size:.88rem;">${f.name}</div>
+      <div><input class="ws-input" type="number" min="0" max="100" value="${f.weight}" onchange="updateWSFactor(${i},'weight',this.value)"></div>
+      <div><input class="ws-input" type="number" min="1" max="10" value="${f.makeScore}" onchange="updateWSFactor(${i},'makeScore',this.value)" style="border-color:#90caf9;"></div>
+      <div><input class="ws-input" type="number" min="1" max="10" value="${f.buyScore}" onchange="updateWSFactor(${i},'buyScore',this.value)" style="border-color:#ef9a9a;"></div>
+      <div></div>
+    </div>
+  `
+          )
+          .join('');
+        updateWSResults();
+      }
+
+      function updateWSFactor(i, key, val) {
+        wsFactors[i][key] = parseFloat(val) || 0;
+        updateWSResults();
+      }
+
+      function updateWSResults() {
+        const { makeTotal, buyTotal, weightSum } = calcWeightedScore();
+        document.getElementById('ws-weight-total').textContent =
+          weightSum + '%' + (weightSum !== 100 ? ' ⚠️' : ' ✓');
+        document.getElementById('ws-make-total').textContent = makeTotal;
+        document.getElementById('ws-buy-total').textContent = buyTotal;
+        const verdict = document.getElementById('ws-verdict');
+        if (parseFloat(makeTotal) > parseFloat(buyTotal)) {
+          verdict.style.background = '#e8f5e9';
+          verdict.style.color = '#2e7d32';
+          verdict.style.border = '2px solid #a5d6a7';
+          verdict.innerHTML = `✅ ผลการวิเคราะห์ Weighted Score: <strong>MAKE (${makeTotal})</strong> ชนะ BUY (${buyTotal}) — แนะนำให้ผลิตเอง`;
+        } else if (parseFloat(buyTotal) > parseFloat(makeTotal)) {
+          verdict.style.background = '#ffebee';
+          verdict.style.color = '#c62828';
+          verdict.style.border = '2px solid #ef9a9a';
+          verdict.innerHTML = `🛒 ผลการวิเคราะห์ Weighted Score: <strong>BUY (${buyTotal})</strong> ชนะ MAKE (${makeTotal}) — แนะนำให้ซื้อจากภายนอก`;
+        } else {
+          verdict.style.background = '#fff8e1';
+          verdict.style.color = '#e65100';
+          verdict.style.border = '2px solid #ffe082';
+          verdict.innerHTML = `⚖️ คะแนนเท่ากัน (${makeTotal}) — พิจารณาปัจจัยเพิ่มเติม`;
+        }
+        renderWSCharts();
+      }
+
+      function renderWSCharts() {
+        destroyChart('wsRadar');
+        destroyChart('wsBar');
+        const labels = wsFactors.map((f) => f.name);
+        const makeScores = wsFactors.map((f) => f.makeScore);
+        const buyScores = wsFactors.map((f) => f.buyScore);
+        const radarCtx = document
+          .getElementById('wsRadarChart')
+          .getContext('2d');
+        charts.wsRadar = new Chart(radarCtx, {
+          type: 'radar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Make',
+                data: makeScores,
+                backgroundColor: 'rgba(26,35,126,0.15)',
+                borderColor: '#1a237e',
+                pointBackgroundColor: '#1a237e',
+                pointRadius: 5,
+              },
+              {
+                label: 'Buy',
+                data: buyScores,
+                backgroundColor: 'rgba(198,40,40,0.12)',
+                borderColor: '#c62828',
+                pointBackgroundColor: '#c62828',
+                pointRadius: 5,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { r: { min: 0, max: 10, ticks: { stepSize: 2 } } },
+            plugins: { legend: { position: 'top' } },
+          },
+        });
+        // Weighted bar
+        const { makeTotal, buyTotal } = calcWeightedScore();
+        const barCtx = document.getElementById('wsBarChart').getContext('2d');
+        charts.wsBar = new Chart(barCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Make', 'Buy'],
+            datasets: [
+              {
+                data: [parseFloat(makeTotal), parseFloat(buyTotal)],
+                backgroundColor: ['#1a237e', '#c62828'],
+                borderRadius: 8,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+              legend: { display: false },
+              datalabels: { display: false },
+            },
+            scales: { x: { min: 0, max: 10 } },
+          },
+        });
+      }
+
+      // ==================== STRATEGIC ANALYSIS ====================
+      function renderStrategicAnalysis(m, b, qty) {
+        const makeTot = calcMakeTotalCost(m, qty);
+        const buyTot = calcBuyTotalCost(b, qty);
+        const bep = calcIndifferencePoint(m, b);
+        const saving = makeTot - buyTot;
+        const items = [];
+
+        // Core competency
+        items.push({
+          icon: '🎯',
+          title: 'Core Competency Analysis',
+          text: 'หากสินค้า/ชิ้นส่วนนี้เป็นส่วนหนึ่งของ Core Competency หรือ Competitive Advantage ขององค์กร แนะนำให้ MAKE เพื่อรักษาความรู้ทางเทคนิคและไม่ให้คู่แข่งเข้าถึงกระบวนการผลิต',
+        });
+
+        // Supply chain risk
+        items.push({
+          icon: '⚠️',
+          title: 'Supply Chain Risk',
+          text: 'การพึ่งพาซัพพลายเออร์ภายนอกเพิ่มความเสี่ยงด้านการส่งมอบ, คุณภาพ, และความผันผวนของราคา โดยเฉพาะในภาวะที่ Supply Chain ไม่เสถียร ควรประเมิน Supplier Reliability Score ก่อนตัดสินใจ',
+        });
+
+        // Financial
+        const savingPct = (Math.abs(saving) / Math.max(makeTot, buyTot)) * 100;
+        const costWinner = saving > 0 ? 'BUY' : 'MAKE';
+        items.push({
+          icon: '💰',
+          title: `ข้อได้เปรียบทางการเงิน (${costWinner})`,
+          text: `${costWinner} ประหยัดต้นทุนได้ ${fmt(
+            Math.abs(saving)
+          )} บาท/ปี (${savingPct.toFixed(1)}%) ${
+            bep && bep > 0
+              ? `โดยจุด Indifference อยู่ที่ ${fmt(
+                  Math.round(bep)
+                )} หน่วย/ปี — หากผลิตต่ำกว่านี้ควร BUY, สูงกว่านี้ควร MAKE`
+              : ''
+          }`,
+        });
+
+        // Capacity
+        items.push({
+          icon: '🏗️',
+          title: 'Capacity Utilization',
+          text: 'ตรวจสอบว่ากำลังการผลิตปัจจุบันเพียงพอหรือไม่ หากมี Idle Capacity การ MAKE จะช่วยลดต้นทุนคงที่ต่อหน่วยและเพิ่ม Asset Utilization ได้อย่างมีประสิทธิภาพ',
+        });
+
+        // Flexibility
+        items.push({
+          icon: '🔄',
+          title: 'Flexibility & Scalability',
+          text: 'MAKE มีความยืดหยุ่นสูงในการปรับแต่ง Spec และเพิ่มกำลังการผลิตในระยะสั้น แต่ BUY มีความยืดหยุ่นในการ Scale Down ได้ดีกว่าในช่วง Demand ต่ำ',
+        });
+
+        // Long term
+        items.push({
+          icon: '📅',
+          title: 'Long-term Strategic Fit',
+          text: 'ประเมินทิศทางธุรกิจ 3-5 ปีข้างหน้า: หากมีแผนขยายการผลิต MAKE มีความเหมาะสมมากกว่า หากมีแผน Asset-light หรือ Outsourcing Strategy BUY สอดคล้องกับกลยุทธ์มากกว่า',
+        });
+
+        document.getElementById('strategic-analysis').innerHTML = items
+          .map(
+            (it) =>
+              `<div class="analysis-item"><div class="analysis-icon">${it.icon}</div><div><div class="analysis-title">${it.title}</div><div class="analysis-text">${it.text}</div></div></div>`
+          )
+          .join('');
+
+        // Recommendation
+        const ws = calcWeightedScore();
+        const financialFavor = saving < 0 ? 'MAKE' : 'BUY';
+        const strategicFavor =
+          parseFloat(ws.makeTotal) > parseFloat(ws.buyTotal) ? 'MAKE' : 'BUY';
+        let recHtml = '';
+        if (financialFavor === strategicFavor) {
+          recHtml = `<div class="analysis-item" style="background:#e8f5e9;border-color:#43a047;"><div class="analysis-icon">✅</div><div><div class="analysis-title">ผลสรุป: ทั้งการเงินและกลยุทธ์ชี้ไปทาง ${financialFavor}</div><div class="analysis-text">ผลการวิเคราะห์ต้นทุนที่เกี่ยวข้องและ Weighted Score สอดคล้องกัน — ความมั่นใจในการตัดสินใจอยู่ในระดับสูง</div></div></div>`;
+        } else {
+          recHtml = `<div class="analysis-item" style="background:#fff8e1;border-color:#ffb300;"><div class="analysis-icon">⚠️</div><div><div class="analysis-title">ความขัดแย้ง: การเงินชี้ไป ${financialFavor} แต่กลยุทธ์ชี้ไป ${strategicFavor}</div><div class="analysis-text">ผู้บริหารต้องชั่งน้ำหนักระหว่างผลประโยชน์ทางการเงินระยะสั้นกับความได้เปรียบเชิงกลยุทธ์ระยะยาว — พิจารณาทบทวน Weighted Factors อีกครั้ง</div></div></div>`;
+        }
+        document.getElementById('strategic-recommendation').innerHTML = recHtml;
+
+        // Matrix chart
+        destroyChart('matrix');
+        const matCtx = document.getElementById('matrixChart').getContext('2d');
+        charts.matrix = new Chart(matCtx, {
+          type: 'scatter',
+          data: {
+            datasets: [
+              {
+                label: 'MAKE',
+                data: [{ x: 7, y: 8 }],
+                backgroundColor: '#1a237e',
+                pointRadius: 18,
+                pointHoverRadius: 20,
+              },
+              {
+                label: 'BUY',
+                data: [{ x: 5, y: 4 }],
+                backgroundColor: '#c62828',
+                pointRadius: 18,
+                pointHoverRadius: 20,
+              },
+              {
+                label: 'ตำแหน่งปัจจุบัน',
+                data: [
+                  { x: parseFloat(ws.makeTotal), y: parseFloat(ws.buyTotal) },
+                ],
+                backgroundColor: '#fb8c00',
+                pointRadius: 14,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: {
+                min: 0,
+                max: 10,
+                title: {
+                  display: true,
+                  text: 'ความสามารถในการผลิต (Capability)',
+                },
+              },
+              y: {
+                min: 0,
+                max: 10,
+                title: {
+                  display: true,
+                  text: 'ความสำคัญเชิงกลยุทธ์ (Strategic Importance)',
+                },
+              },
+            },
+            plugins: { legend: { position: 'top' } },
+          },
+        });
+      }
+
+      // ==================== SENSITIVITY ====================
+      function renderSensitivity(m, b) {
+        sensitivityData = { m: { ...m }, b: { ...b } };
+        const params = [
+          {
+            label: 'ปริมาณ (หน่วย)',
+            key: 'qty',
+            val: getQty(),
+            min: 1000,
+            max: 50000,
+            step: 500,
+          },
+          {
+            label: 'ราคาซื้อ Buy (บาท/หน่วย)',
+            key: 'b_price',
+            val: b.price,
+            min: 50,
+            max: 200,
+            step: 1,
+          },
+          {
+            label: 'แรงงานตรง Make (บาท/หน่วย)',
+            key: 'm_dl',
+            val: m.dl,
+            min: 10,
+            max: 100,
+            step: 1,
+          },
+          {
+            label: 'ต้นทุนคงที่ Make (บาท/ปี)',
+            key: 'm_fix',
+            val: calcMakeFixedTotal(m),
+            min: 0,
+            max: 1000000,
+            step: 10000,
+          },
+        ];
+        document.getElementById('sensitivity-sliders').innerHTML = params
+          .map(
+            (p) => `
+    <div class="sens-row">
+      <label style="font-size:.85rem;font-weight:600;">${p.label}</label>
+      <input type="range" min="${p.min}" max="${p.max}" step="${
+              p.step
+            }" value="${p.val}"
+             oninput="updateSensitivity('${
+               p.key
+             }',this.value,document.getElementById('sv_${p.key}'))" >
+      <span id="sv_${
+        p.key
+      }" style="font-size:.9rem;font-weight:700;color:var(--accent);">${fmt(
+              p.val
+            )}</span>
+    </div>
+  `
+          )
+          .join('');
+        renderSensChart();
+      }
+
+      function updateSensitivity(key, val, spanEl) {
+        spanEl.textContent = fmt(parseFloat(val));
+        renderSensChart();
+      }
+
+      function renderSensChart() {
+        destroyChart('sens');
+        const m = getMakeInputs(),
+          b = getBuyInputs();
+        const makeVar = calcMakeVariablePerUnit(m),
+          buyVar = calcBuyVariablePerUnit(b);
+        const makeFix = calcMakeFixedTotal(m) + calcMakeOpportunityCost(m),
+          buyFix = calcBuyFixedTotal(b);
+        const currentQty = getQty();
+        const maxQty = currentQty * 2;
+        const labels = [],
+          diffData = [],
+          zeroData = [];
+        for (let i = 0; i <= 20; i++) {
+          const q = Math.round((maxQty * i) / 20);
+          labels.push(q.toLocaleString());
+          const makeTot = makeVar * q + makeFix;
+          const buyTot = buyVar * q + buyFix;
+          diffData.push(makeTot - buyTot); // >0 = Buy is cheaper, <0 = Make cheaper
+          zeroData.push(0);
+        }
+        const ctx = document.getElementById('sensChart').getContext('2d');
+        charts.sens = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'ผลต่าง (Make - Buy)',
+                data: diffData,
+                borderColor: '#3949ab',
+                backgroundColor: (ctx) => {
+                  const v = ctx.dataset.data[ctx.dataIndex];
+                  return v > 0
+                    ? 'rgba(198,40,40,0.15)'
+                    : 'rgba(26,35,126,0.15)';
+                },
+                tension: 0,
+                pointRadius: 4,
+                fill: true,
+              },
+              {
+                label: 'เส้นศูนย์',
+                data: zeroData,
+                borderColor: '#fb8c00',
+                borderDash: [6, 3],
+                pointRadius: 0,
+                borderWidth: 1.5,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top' },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) =>
+                    'ผลต่าง: ' +
+                    fmt(ctx.raw) +
+                    ' บาท (' +
+                    (ctx.raw > 0
+                      ? 'BUY ดีกว่า'
+                      : ctx.raw < 0
+                      ? 'MAKE ดีกว่า'
+                      : 'เท่ากัน') +
+                    ')',
+                },
+              },
+            },
+            scales: {
+              y: { ticks: { callback: (v) => (v / 1000).toFixed(0) + 'K' } },
+            },
+          },
+        });
+      }
+
+      // ==================== TAB CONTROL ====================
+      function showTab(tabId) {
+        document
+          .querySelectorAll('.tab-content')
+          .forEach((el) => el.classList.remove('active'));
+        document
+          .querySelectorAll('.tab-btn')
+          .forEach((el) => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.target.classList.add('active');
+        // Lazy render charts when tab shown
+        if (tabId === 'tab-chart') {
+          const m = getMakeInputs(),
+            b = getBuyInputs(),
+            qty = getQty();
+          renderCostLineChart(m, b);
+          renderComponentBarChart(m, b, qty);
+          renderPieCharts(m, b, qty);
+        }
+        if (tabId === 'tab-weighted') renderWSCharts();
+        if (tabId === 'tab-sensitivity') renderSensChart();
+      }
+
+      // ==================== MAIN CALCULATE ====================
+      function calculate() {
+        const m = getMakeInputs();
+        const b = getBuyInputs();
+        const qty = getQty();
+
+        const makeTot = calcMakeTotalCost(m, qty);
+        const buyTot = calcBuyTotalCost(b, qty);
+        const bep = calcIndifferencePoint(m, b);
+
+        document.getElementById('results').style.display = 'block';
+
+        renderDecisionBanner(makeTot, buyTot);
+        renderKPIs(makeTot, buyTot, bep);
+        renderCostTable(m, b, qty);
+        renderWaterfallChart(m, b, qty);
+        renderStrategicAnalysis(m, b, qty);
+        renderSensitivity(m, b);
+        updateWSResults();
+
+        // Auto-update active chart tab
+        const activeTab = document.querySelector('.tab-content.active')?.id;
+        if (activeTab === 'tab-chart') {
+          renderCostLineChart(m, b);
+          renderComponentBarChart(m, b, qty);
+          renderPieCharts(m, b, qty);
+        }
+      }
+
+      function resetInputs() {
+        const defaults = {
+          m_dm: 45,
+          m_dl: 30,
+          m_voh: 15,
+          m_vother: 5,
+          m_dep: 200000,
+          m_maint: 50000,
+          m_super: 120000,
+          m_fother: 30000,
+          m_opp: 0,
+          m_space: 0,
+          b_price: 110,
+          b_ship: 8,
+          b_qc: 3,
+          b_vother: 2,
+          b_contract: 40000,
+          b_inv: 60000,
+          b_mgmt: 30000,
+          b_fother: 10000,
+          b_sunk: 80000,
+          qty: 10000,
+        };
+        Object.entries(defaults).forEach(
+          ([id, val]) => (document.getElementById(id).value = val)
+        );
+        calculate();
+      }
+
+      // ==================== INIT ====================
+      window.onload = function () {
+        renderWSFactors();
+        calculate();
+      };
     </script>
   </body>
 </html>
